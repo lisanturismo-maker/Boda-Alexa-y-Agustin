@@ -489,49 +489,72 @@
       }
     });
 
-    // Los navegadores exigen un gesto del visitante para iniciar el sonido.
-    // 1) Intentamos arrancar solo al cargar la portada (funciona si el link
-    //    viene de una app o si el navegador lo permite).
-    // 2) Si lo bloquea, la música empieza con el primer toque en cualquier parte
-    //    (p. ej. al tocar "Ver la invitación") y sigue sonando en loop.
-    var autoPlayListo = false;
+    // Los navegadores no permiten audio con sonido sin un gesto del visitante,
+    // pero SI permiten arrancar la reproduccion en silencio.
+    //  1) Al cargar intentamos play() con sonido. Si el navegador lo permite,
+    //     la musica empieza sola desde el primer segundo.
+    //  2) Si lo bloquea, arrancamos en silencio para que el audio ya este
+    //     corriendo, y con el PRIMER toque / tecla / scroll en cualquier parte
+    //     le activamos el sonido. No hay que apretar ningun boton.
+    var arrancando = false;
+    var sonidoActivo = false;
 
     function marcarIniciada() {
-      autoPlayListo = true;
       document.body.classList.add("musica-iniciada");
       GESTOS.forEach(function (e2) { window.removeEventListener(e2, primerGesto); });
+      document.removeEventListener("scroll", primerGesto, true);
     }
 
     function intentarArranque() {
-      if (modo === "archivo") {
-        var p = audio.play();
-        if (p && typeof p.then === "function") {
-          p.then(function () { pintar(); if (suena()) marcarIniciada(); })
-           .catch(function () { pintar(); });
-        } else {
+      if (modo !== "archivo" || arrancando) return;
+      arrancando = true;
+      audio.muted = false;
+      var p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () {
+          sonidoActivo = true;
+          arrancando = false;
           pintar();
           if (suena()) marcarIniciada();
-        }
-      } else if (modo === "generada") {
-        // La melodía generada necesita un gesto real (Web Audio).
+        }).catch(function () {
+          arrancando = false;
+          arrancarSilenciado();
+        });
+      } else {
+        arrancando = false;
+        pintar();
+        if (suena()) marcarIniciada();
       }
     }
 
+    function arrancarSilenciado() {
+      if (modo !== "archivo" || sonidoActivo || !audio.paused) return;
+      audio.muted = true;
+      var p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () { pintar(); }).catch(function () {});
+      }
+    }
+
+    // El primer gesto del visitante (toque, tecla, scroll o mover) activa el sonido.
     function primerGesto() {
-      if (!suena()) jugar();
+      if (!audio) return;
+      if (audio.paused) { audio.muted = false; jugar(); }
+      else if (audio.muted) { audio.muted = false; pintar(); }
+      sonidoActivo = true;
       if (suena()) marcarIniciada();
     }
-    var GESTOS = ["pointerdown", "touchstart", "keydown"];
+    var GESTOS = ["pointerdown", "touchstart", "keydown", "mousedown", "wheel"];
     GESTOS.forEach(function (evt) {
       window.addEventListener(evt, primerGesto, { passive: true });
     });
+    document.addEventListener("scroll", primerGesto, { passive: true, capture: true });
+    window.addEventListener("touchmove", primerGesto, { passive: true });
 
     if (modo === "archivo") {
-      // Al cargar los metadatos intentamos el autoplay. En muchos navegadores
-      // (especialmente móviles, cuando el link viene de WhatsApp) el audio
-      // arranca solo; si lo bloquean, el primer toque lo inicia.
-      if (audio.readyState >= 1) intentarArranque();
-      else audio.addEventListener("loadedmetadata", intentarArranque, { once: true });
+      // Intento de autoplay con sonido (navegadores que lo permiten).
+      intentarArranque();
+      audio.addEventListener("loadedmetadata", intentarArranque, { once: true });
       audio.addEventListener("canplay", function () { if (!suena()) intentarArranque(); }, { once: true });
 
       audio.addEventListener("play", pintar);
@@ -539,13 +562,11 @@
       audio.addEventListener("error", function () {
         if (generadaLista) usarGenerada(); else boton.hidden = true;
       });
-      // Si el archivo no existe, caemos a la melodía generada
       fileExists(E.musica).then(function (ok) {
         if (!ok && generadaLista) usarGenerada();
       });
     }
 
-    // Si el visitante ya tocó algo antes de que el audio estuviera listo, arrancamos.
     window.__musica = {
       jugar: jugar,
       suena: suena,
