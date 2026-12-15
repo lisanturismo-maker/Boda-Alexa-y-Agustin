@@ -432,7 +432,6 @@
     var generada = window.MusicaGenerada;
     var generadaLista = !!(generada && generada.disponible());
     var modo = null;
-    var arrancado = false;
 
     function usarGenerada() {
       modo = "generada";
@@ -491,10 +490,20 @@
     });
 
     // Los navegadores exigen un gesto del visitante para iniciar el sonido.
+    // Lo intentamos ya mismo (algunos navegadores lo permiten si el link
+    // viene de una app) y lo reintentamos en el primer toque o tecla.
+    (function intentarAutoPlay() {
+      if (modo === "archivo") {
+        var p = audio.play();
+        if (p && typeof p.then === "function") p.then(pintar).catch(pintar); else pintar();
+      } else if (modo === "generada") {
+        // La melodía generada necesita un gesto real (Web Audio); no la forzamos acá.
+      }
+    })();
+
     function primerGesto() {
       if (!suena()) jugar();
       if (suena()) {
-        arrancado = true;
         document.body.classList.add("musica-iniciada");
         GESTOS.forEach(function (e2) { window.removeEventListener(e2, primerGesto); });
       }
@@ -511,6 +520,9 @@
         if (generadaLista) usarGenerada(); else boton.hidden = true;
       });
     }
+
+    // Lo usan la pantalla de entrada y el primer gesto
+    window.__musica = { jugar: jugar, suena: suena, pintar: pintar };
 
     pintar();
   }
@@ -547,6 +559,35 @@
     }
   }
 
+  /* ---------- Pantalla de entrada: un toque y arranca la música ---------- */
+
+  function iniciarEntrada() {
+    var capa = document.getElementById("entrada");
+    var btn = document.getElementById("btn-entrar");
+    if (!capa) return;
+
+    function entrar() {
+      var m = window.__musica;
+      if (m) { m.jugar(); }
+      document.body.classList.add("musica-iniciada");
+      capa.classList.add("salir");
+      setTimeout(function () { if (capa.parentNode) capa.parentNode.removeChild(capa); }, 800);
+      var siguiente = document.querySelector(".slide--cover [data-next]");
+      if (siguiente) siguiente.focus({ preventScroll: true });
+    }
+
+    if (btn) btn.addEventListener("click", function (ev) { ev.stopPropagation(); entrar(); });
+
+    // Si el navegador ya permitió el autoplay, la capa no es necesaria.
+    setTimeout(function () {
+      var m = window.__musica;
+      if (m && m.suena()) {
+        capa.classList.add("salir");
+        setTimeout(function () { if (capa.parentNode) capa.parentNode.removeChild(capa); }, 800);
+      }
+    }, 900);
+  }
+
   /* ---------- Arranque ---------- */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -555,6 +596,7 @@
     iniciarPresentacion();
     iniciarGestosCarrusel();
     iniciarMusica();
+    iniciarEntrada();
     iniciarMagnet();
     pintarPetalos();
     pintarEstrellas();

@@ -9,8 +9,7 @@ window.EVENTO = {
   direccion: "Av. Hipólito Yrigoyen 497, Quilmes Centro",
   maps: "https://www.google.com/maps/search/?api=1&query=Registro+Civil+Quilmes+Avenida+Hipolito+Yrigoyen+497",
   // MÚSICA DE FONDO
-  // Dejá esto vacío para usar la melodía suave generada (no necesita archivos).
-  // Para usar una canción propia, poné acá la ruta o URL del mp3, por ejemplo:
-  //   musica: "assets/musica.mp3"
-  musica: ""
+  // Canción en assets/musica.mp3 (Kany García - Para Siempre), en loop.
+  // Si se borra ese archivo, vuelve a la melodía suave generada.
+  musica: "assets/musica.mp3"
 };

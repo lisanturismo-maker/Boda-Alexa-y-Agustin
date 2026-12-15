@@ -22,7 +22,7 @@
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='25'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E" />
   <meta http-equiv="Cache-Control" content="no-cache" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 
 <body>
@@ -34,6 +34,22 @@
     <svg class="wipe__heart" viewBox="0 0 32 29" fill="none">
       <path d="M16 28S2 19.3 2 10.4A8.4 8.4 0 0 1 16 5.6 8.4 8.4 0 0 1 30 10.4C30 19.3 16 28 16 28Z" fill="#ffd9b8" />
     </svg>
+  </div>
+
+  <!-- ====== Pantalla de entrada: un toque y la música arranca en loop ====== -->
+  <div id="entrada" class="entrada" role="dialog" aria-label="Entrar a la invitación">
+    <div class="entrada__bg"></div>
+    <div class="entrada__box">
+      <p class="entrada__eyebrow">Boda de Alexa y Agustín</p>
+      <button id="btn-entrar" class="entrada__btn" type="button">
+        <span class="entrada__ring" aria-hidden="true"></span>
+        <span class="entrada__heart" aria-hidden="true">
+          <svg viewBox="0 0 32 29"><path d="M16 28S2 19.3 2 10.4A8.4 8.4 0 0 1 16 5.6 8.4 8.4 0 0 1 30 10.4C30 19.3 16 28 16 28Z"/></svg>
+        </span>
+        <span class="entrada__txt">Tocá para entrar</span>
+      </button>
+      <p class="entrada__sub">Con música de fondo · Kany García</p>
+    </div>
   </div>
 
   <!-- ====== Botón de música ====== -->
@@ -97,7 +113,6 @@
 
       <p class="cover__foot reveal" data-delay="9">Registro Civil de Quilmes · <span data-hora>10:45 am</span></p>
     </div>
-    <p class="sound-hint" aria-hidden="true">Tocá para escuchar la música</p>
   </section>
 
   <!-- =========================================================
@@ -250,9 +265,9 @@
     </div>
   </section>
 
-  <script src="config.js?v=10"></script>
-  <script src="musica.js?v=10"></script>
-  <script src="script.js?v=10"></script>
+  <script src="config.js?v=12"></script>
+  <script src="musica.js?v=12"></script>
+  <script src="script.js?v=12"></script>
 </body>
 
 </html>
