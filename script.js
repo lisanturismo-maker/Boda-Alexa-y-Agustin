@@ -1,0 +1,599 @@
+/* =========================================================
+   Boda de Alexa y Agustín — invitación animada en 3 pasos
+   ========================================================= */
+(function () {
+  var E = window.EVENTO || {};
+
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function formatearHora(h, m) {
+    var hh = h % 12; if (hh === 0) hh = 12;
+    var mm = m < 10 ? "0" + m : "" + m;
+    return hh + ":" + mm + (h < 12 ? " am" : " pm");
+  }
+
+  function esPlaceholder(txt) {
+    return !txt || txt.indexOf("Indicá") !== -1;
+  }
+
+  /* ---------- Cuenta regresiva ---------- */
+
+  function iniciarCuentaRegresiva(fecha) {
+    var contenedor = document.getElementById("countdown");
+    if (!contenedor || !fecha) return;
+
+    var boxes = {
+      d: contenedor.querySelector('[data-cd="d"]'),
+      h: contenedor.querySelector('[data-cd="h"]'),
+      m: contenedor.querySelector('[data-cd="m"]'),
+      s: contenedor.querySelector('[data-cd="s"]')
+    };
+
+    function dosDigitos(n) { return n < 10 ? "0" + n : "" + n; }
+    var id = null;
+
+    function actualizar() {
+      var falta = fecha.getTime() - Date.now();
+      if (falta <= 0) {
+        contenedor.hidden = true;
+        if (id) clearInterval(id);
+        return;
+      }
+      var seg = Math.floor(falta / 1000);
+      boxes.d.textContent = Math.floor(seg / 86400);
+      boxes.h.textContent = dosDigitos(Math.floor((seg % 86400) / 3600));
+      boxes.m.textContent = dosDigitos(Math.floor((seg % 3600) / 60));
+      boxes.s.textContent = dosDigitos(seg % 60);
+    }
+
+    actualizar();
+    id = setInterval(actualizar, 1000);
+  }
+
+  /* ---------- Fechas, lugar y mapas ---------- */
+
+  function pintarEvento() {
+    var fecha = new Date(E.fechaISO);
+    var valida = !isNaN(fecha.getTime());
+
+    if (valida) {
+      var d = fecha.getDate();
+      var mes = MESES[fecha.getMonth()];
+      document.querySelectorAll("[data-fecha-corta]").forEach(function (el) {
+        el.textContent = d + " de " + mes + " de " + fecha.getFullYear();
+      });
+      document.querySelectorAll("[data-dia]").forEach(function (el) {
+        el.textContent = d < 10 ? "0" + d : "" + d;
+      });
+      document.querySelectorAll("[data-mes]").forEach(function (el) {
+        el.textContent = mes;
+      });
+      document.querySelectorAll("[data-anio]").forEach(function (el) {
+        el.textContent = fecha.getFullYear();
+      });
+      document.querySelectorAll("[data-hora]").forEach(function (el) {
+        el.textContent = formatearHora(fecha.getHours(), fecha.getMinutes());
+      });
+    }
+
+    document.querySelectorAll("[data-direccion]").forEach(function (el) {
+      el.textContent = E.direccion || "";
+    });
+
+    document.querySelectorAll("[data-maps]").forEach(function (a) {
+      if (E.maps) { a.href = E.maps; a.target = "_blank"; a.rel = "noopener"; }
+      else { a.hidden = true; }
+    });
+
+    iniciarCuentaRegresiva(valida ? fecha : null);
+  }
+
+  /* ---------- Invitado personalizado: ?para=Nombre ---------- */
+
+  function pintarInvitado() {
+    var params = new URLSearchParams(window.location.search);
+    var nombre = (params.get("para") || "").trim().replace(/[<>]/g, "");
+
+    if (!esPlaceholder(nombre)) {
+      nombre = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+      document.body.classList.add("con-invitado");
+      document.querySelectorAll("[data-invitado]").forEach(function (el) {
+        el.textContent = nombre;
+      });
+    }
+
+    var compartir = document.querySelector("[data-compartir]");
+    if (compartir && !nombre) compartir.hidden = true;
+    if (compartir) compartir.addEventListener("click", function () { compartirTexto(nombre); });
+
+    var copiar = document.querySelector("[data-copiar]");
+    if (copiar && !nombre) copiar.hidden = true;
+    if (copiar) copiar.addEventListener("click", function () { copiarLink(nombre); });
+  }
+
+  function enlaceInvitado(nombre) {
+    var url = window.location.origin + window.location.pathname;
+    if (nombre) url += "?para=" + encodeURIComponent(nombre);
+    return url;
+  }
+
+  function compartirTexto(nombre) {
+    var url = enlaceInvitado(nombre);
+    var texto = "💌 " + E.nombre + "\nTe invitamos a nuestro día especial.\n" + url;
+    if (navigator.share) {
+      navigator.share({ title: E.nombre, text: texto, url: url }).catch(function () { });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(texto).then(function () { avisar("¡Copiado! Pegalo en WhatsApp."); });
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+    }
+  }
+
+  function copiarLink(nombre) {
+    var url = enlaceInvitado(nombre);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { avisar("¡Link copiado!"); });
+    } else {
+      avisar(url);
+    }
+  }
+
+  function avisar(txt) {
+    var t = document.getElementById("toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "toast";
+      t.className = "toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = txt;
+    t.classList.add("show");
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- Presentación con transiciones ---------- */
+
+  var actual = 0;
+  var diapositivas = [];
+  var HASH = [];
+  var ocupado = false;   // evita doble clic durante la transición
+  var wipeT = null;
+
+  function pintarReveals(slide) {
+    var nodos = slide.querySelectorAll(".reveal");
+    Array.prototype.forEach.call(nodos, function (n) {
+      if (reduceMotion) { n.classList.add("in"); return; }
+      var d = parseInt(n.getAttribute("data-delay"), 10) || 0;
+      n.style.transitionDelay = (0.18 + d * 0.085) + "s";
+      n.classList.remove("in");
+    });
+    // forzar reflow para que la animación vuelva a arrancar
+    void slide.offsetWidth;
+    Array.prototype.forEach.call(nodos, function (n) { n.classList.add("in"); });
+  }
+
+  function aplicar(i, animar) {
+    diapositivas.forEach(function (s, idx) {
+      s.classList.toggle("active", idx === i);
+      s.classList.toggle("prev", idx < i);
+      s.setAttribute("aria-hidden", idx === i ? "false" : "true");
+      var enlaces = s.querySelectorAll("a, button");
+      Array.prototype.forEach.call(enlaces, function (a) {
+        if (idx === i) a.removeAttribute("tabindex");
+        else a.setAttribute("tabindex", "-1");
+      });
+    });
+
+    actual = i;
+
+    // HUD
+    var num = document.getElementById("hud-actual");
+    if (num) num.textContent = (i + 1) < 10 ? "0" + (i + 1) : "" + (i + 1);
+    var puntos = document.querySelectorAll(".hud__dots .dot");
+    Array.prototype.forEach.call(puntos, function (d, idx) { d.classList.toggle("on", idx <= i); });
+    document.body.classList.toggle("slide-dark", i === 0 || i === diapositivas.length - 1);
+
+    var s = diapositivas[i];
+    pintarReveals(s);
+    s.scrollTop = 0;
+
+    // Carrusel: solo corre en la pantalla de fotos
+    if (s.id === "p2") iniciarCarrusel(); else pausarCarrusel();
+    // Parallax del fondo del evento
+    if (s.id === "p3") animarEvento();
+
+    try { if (HASH[i]) history.replaceState(null, "", HASH[i]); } catch (e) { /* file:// */ }
+  }
+
+  function usarWipe(callback) {
+    var wipe = document.getElementById("wipe");
+    if (reduceMotion || !wipe) { callback(); return; }
+
+    ocupado = true;
+    wipe.classList.remove("salir");
+    wipe.classList.add("entrar");
+    clearTimeout(wipeT);
+    wipeT = setTimeout(function () {
+      callback();
+      wipe.classList.remove("entrar");
+      wipe.classList.add("salir");
+      setTimeout(function () {
+        wipe.classList.remove("salir");
+        ocupado = false;
+      }, 650);
+    }, 560);
+  }
+
+  function ir(i, conWipe) {
+    i = Math.max(0, Math.min(diapositivas.length - 1, i));
+    if (i === actual || ocupado) return;
+
+    if (conWipe === false) { aplicar(i); return; }
+    usarWipe(function () { aplicar(i); });
+  }
+
+  function iniciarPresentacion() {
+    diapositivas = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    if (!diapositivas.length) return;
+
+    document.querySelectorAll("[data-next]").forEach(function (b) {
+      b.addEventListener("click", function () { ir(actual + 1); });
+    });
+    document.querySelectorAll("[data-prev]").forEach(function (b) {
+      b.addEventListener("click", function () { ir(actual - 1); });
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight" || ev.key === "PageDown") ir(actual + 1);
+      if (ev.key === "ArrowLeft" || ev.key === "PageUp") ir(actual - 1);
+    });
+
+    window.addEventListener("hashchange", function () {
+      var n = parseInt((window.location.hash || "").replace("#p", ""), 10);
+      if (!isNaN(n) && n >= 1 && n <= diapositivas.length) ir(n - 1, false);
+    });
+
+    diapositivas.forEach(function (s, idx) { HASH[idx] = s.id ? "#" + s.id : ""; });
+
+    // Abrir directo en #p2, #p3 o #p4; si no, siempre desde el principio
+    var hash = (window.location.hash || "").replace("#", "");
+    var inicial = parseInt(hash.replace(/^p/, ""), 10);
+    var abrir = 0;
+    if (!isNaN(inicial) && inicial >= 1 && inicial <= diapositivas.length) {
+      abrir = inicial - 1;
+    } else if (window.location.hash) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) { /* file:// */ }
+    }
+
+    aplicar(abrir, false);
+    iniciarBruma();
+  }
+
+  /* ---------- Carrusel de fotos ---------- */
+
+  var carrusel = {
+    lista: null, track: null, barra: null, caption: null,
+    total: 0, idx: 0, t: null, raf: null, inicio: 0, dur: 5200, activo: false
+  };
+
+  var FRASES = [
+    "Nuestro primer atardecer juntos",
+    "De la mano, siempre",
+    "Bailando como si nadie mirara",
+    "Un beso que lo dice todo",
+    "Las flores que siempre te traigo",
+    "Risas de domingo",
+    "Una noche de faroles",
+    "Tu mano en la mía",
+    "El silencio compartido",
+    "Un beso en la mejilla",
+    "La fiesta empieza con vos",
+    "El camino sigue…"
+  ];
+
+  function pintarCarrusel() {
+    var c = carrusel;
+    var total = c.total;
+    for (var j = 0; j < total; j++) {
+      // offset relativo: -2, -1, 0 (centro), 1, 2 (y el resto oculto)
+      var off = j - c.idx;
+      if (off > total / 2) off -= total;
+      if (off < -total / 2) off += total;
+      var f = c.lista[j];
+      var abs = Math.abs(off);
+      var visible = abs <= 2;
+      f.classList.toggle("frame--center", off === 0);
+      f.classList.toggle("frame--left1", off === -1);
+      f.classList.toggle("frame--right1", off === 1);
+      f.classList.toggle("frame--left2", off === -2);
+      f.classList.toggle("frame--right2", off === 2);
+      f.classList.toggle("frame--hidden", !visible);
+      f.setAttribute("data-off", String(off));
+      f.style.zIndex = String(10 - abs);
+    }
+    if (c.caption) c.caption.textContent = FRASES[c.idx % FRASES.length];
+    var puntos = c.barra ? c.barra.parentNode.querySelectorAll(".showcase__dot") : [];
+    Array.prototype.forEach.call(puntos, function (d, k) { d.classList.toggle("on", k === c.idx); });
+  }
+
+  function avanzarCarrusel(dir) {
+    var c = carrusel;
+    if (!c.total) return;
+    c.idx = (c.idx + (dir || 1) + c.total) % c.total;
+    pintarCarrusel();
+    reiniciarProgreso();
+  }
+
+  function reiniciarProgreso() {
+    var c = carrusel;
+    if (!c.activo) return;
+    cancelAnimationFrame(c.raf);
+    c.inicio = performance.now();
+    if (c.barra) c.barra.style.width = "0%";
+    var paso = function (t) {
+      if (!c.activo) return;
+      var p = Math.min(1, (t - c.inicio) / c.dur);
+      if (c.barra) c.barra.style.width = (p * 100).toFixed(2) + "%";
+      if (p >= 1) { avanzarCarrusel(1); return; }
+      c.raf = requestAnimationFrame(paso);
+    };
+    c.raf = requestAnimationFrame(paso);
+  }
+
+  function iniciarCarrusel() {
+    var c = carrusel;
+    if (!c.lista) {
+      var track = document.getElementById("carrusel-track");
+      if (!track) return;
+      c.track = track;
+      c.lista = Array.prototype.slice.call(track.querySelectorAll(".frame"));
+      c.total = c.lista.length;
+      c.barra = document.getElementById("carrusel-progreso");
+      c.caption = document.getElementById("carrusel-caption");
+    }
+    if (c.total < 2) return;
+    c.activo = true;
+    pintarCarrusel();
+    reiniciarProgreso();
+  }
+
+  function pausarCarrusel() {
+    var c = carrusel;
+    if (!c.activo) return;
+    c.activo = false;
+    cancelAnimationFrame(c.raf);
+    clearTimeout(c.t);
+  }
+
+  function iniciarGestosCarrusel() {
+    var track = document.getElementById("carrusel-track");
+    if (!track) return;
+
+    // Click en las fotos laterales
+    track.addEventListener("click", function (ev) {
+      var f = ev.target.closest(".frame");
+      if (!f) return;
+      var off = parseInt(f.getAttribute("data-off"), 10);
+      if (off === 0) { avanzarCarrusel(1); return; }
+      if (off < 0) avanzarCarrusel(off);
+      else avanzarCarrusel(1);
+    });
+
+    // Deslizar con el dedo
+    var x0 = null;
+    track.addEventListener("touchstart", function (ev) {
+      x0 = ev.touches[0].clientX;
+    }, { passive: true });
+    track.addEventListener("touchend", function (ev) {
+      if (x0 === null) return;
+      var dx = ev.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) < 36) return;
+      avanzarCarrusel(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // Teclado cuando está la pantalla de fotos activa
+    document.addEventListener("keydown", function (ev) {
+      if (actual !== 1) return;
+      if (ev.key === "," || ev.key === "a") avanzarCarrusel(-1);
+      if (ev.key === "." || ev.key === "d") avanzarCarrusel(1);
+    });
+  }
+
+  /* ---------- Parallax suave del fondo del evento ---------- */
+
+  function animarEvento() {
+    var img = document.querySelector(".evento__frame img");
+    if (!img || reduceMotion) return;
+    var t0 = performance.now();
+    function paso(t) {
+      if (actual !== 2) return;
+      var p = ((t - t0) / 1000) % 18;
+      var s = 1.08 + 0.04 * Math.sin(p / 18 * Math.PI * 2);
+      img.style.transform = "scale(" + s.toFixed(4) + ") translateY(" + (-1.2 * Math.sin(p / 18 * Math.PI * 2)).toFixed(2) + "%)";
+      requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
+
+  /* ---------- Bruma / luz que sigue al cursor (portada) ---------- */
+
+  function iniciarBruma() {
+    if (reduceMotion) return;
+    var g = document.querySelector(".glow");
+    if (!g) return;
+    window.addEventListener("pointermove", function (ev) {
+      var x = (ev.clientX / window.innerWidth) * 100;
+      var y = (ev.clientY / window.innerHeight) * 100;
+      g.style.setProperty("--mx", x.toFixed(1) + "%");
+      g.style.setProperty("--my", y.toFixed(1) + "%");
+    }, { passive: true });
+  }
+
+  /* ---------- Botones con efecto imán ---------- */
+
+  function iniciarMagnet() {
+    if (reduceMotion) return;
+    document.querySelectorAll(".btn-magnet").forEach(function (b) {
+      b.addEventListener("pointermove", function (ev) {
+        var r = b.getBoundingClientRect();
+        var dx = (ev.clientX - (r.left + r.width / 2)) / r.width;
+        var dy = (ev.clientY - (r.top + r.height / 2)) / r.height;
+        b.style.transform = "translate(" + (dx * 10).toFixed(1) + "px," + (dy * 6).toFixed(1) + "px)";
+      });
+      b.addEventListener("pointerleave", function () { b.style.transform = ""; });
+    });
+  }
+
+  /* ---------- Música ---------- */
+
+  function fileExists(url) {
+    return new Promise(function (resolve) {
+      var x = new XMLHttpRequest();
+      x.open("HEAD", url, true);
+      x.onload = function () { resolve(x.status >= 200 && x.status < 400); };
+      x.onerror = function () { resolve(false); };
+      x.send();
+    });
+  }
+
+  function iniciarMusica() {
+    var audio = document.getElementById("musica");
+    var boton = document.getElementById("btn-musica");
+    if (!boton) return;
+
+    var generada = window.MusicaGenerada;
+    var generadaLista = !!(generada && generada.disponible());
+    var modo = null;
+    var arrancado = false;
+
+    function usarGenerada() {
+      modo = "generada";
+      if (audio) { audio.remove(); audio = null; }
+      pintar();
+    }
+
+    function suena() {
+      if (modo === "archivo") return !!audio && !audio.paused;
+      return !!generada && generada.activo();
+    }
+
+    function pintar() {
+      var on = suena();
+      boton.classList.toggle("playing", on);
+      boton.setAttribute("aria-pressed", on ? "true" : "false");
+      boton.setAttribute("aria-label", on ? "Pausar música" : "Reproducir música");
+      document.body.classList.toggle("sonando", on);
+    }
+
+    function jugar() {
+      if (modo === "archivo") {
+        var p = audio.play();
+        if (p && typeof p.then === "function") p.then(pintar).catch(pintar);
+        else pintar();
+      } else if (modo === "generada") {
+        generada.iniciar();
+        pintar();
+      }
+    }
+
+    if (audio && E.musica) {
+      audio.src = E.musica;
+      modo = "archivo";
+    } else {
+      if (audio) { audio.remove(); audio = null; }
+      if (generadaLista) modo = "generada";
+    }
+
+    if (!modo) { boton.hidden = true; return; }
+
+    if (modo === "archivo") {
+      fileExists(E.musica).then(function (ok) {
+        if (!ok) { if (generadaLista) usarGenerada(); else boton.hidden = true; }
+      });
+    }
+
+    boton.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (suena()) {
+        if (modo === "archivo") audio.pause(); else generada.pausar();
+        pintar();
+      } else {
+        jugar();
+      }
+    });
+
+    // Los navegadores exigen un gesto del visitante para iniciar el sonido.
+    function primerGesto() {
+      if (!suena()) jugar();
+      if (suena()) {
+        arrancado = true;
+        document.body.classList.add("musica-iniciada");
+        GESTOS.forEach(function (e2) { window.removeEventListener(e2, primerGesto); });
+      }
+    }
+    var GESTOS = ["pointerdown", "touchstart", "keydown"];
+    GESTOS.forEach(function (evt) {
+      window.addEventListener(evt, primerGesto, { passive: true });
+    });
+
+    if (modo === "archivo") {
+      audio.addEventListener("play", pintar);
+      audio.addEventListener("pause", pintar);
+      audio.addEventListener("error", function () {
+        if (generadaLista) usarGenerada(); else boton.hidden = true;
+      });
+    }
+
+    pintar();
+  }
+
+  /* ---------- Pétalos y estrellas ---------- */
+
+  function pintarPetalos() {
+    var cont = document.querySelector(".petals");
+    if (!cont || reduceMotion) return;
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement("span");
+      p.className = "petal";
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.animationDuration = (11 + Math.random() * 11).toFixed(1) + "s";
+      p.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+      p.style.setProperty("--drift", (Math.random() * 9 - 4.5).toFixed(1) + "vw");
+      p.style.setProperty("--size", (8 + Math.random() * 9).toFixed(1) + "px");
+      cont.appendChild(p);
+    }
+  }
+
+  function pintarEstrellas() {
+    var cont = document.querySelector(".gracias__stars");
+    if (!cont || reduceMotion) return;
+    for (var i = 0; i < 34; i++) {
+      var s = document.createElement("span");
+      s.className = "star";
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.top = (Math.random() * 100) + "%";
+      s.style.animationDelay = (Math.random() * 6).toFixed(2) + "s";
+      s.style.animationDuration = (3 + Math.random() * 4).toFixed(2) + "s";
+      s.style.setProperty("--s", (1 + Math.random() * 2).toFixed(1) + "px");
+      cont.appendChild(s);
+    }
+  }
+
+  /* ---------- Arranque ---------- */
+
+  document.addEventListener("DOMContentLoaded", function () {
+    pintarEvento();
+    pintarInvitado();
+    iniciarPresentacion();
+    iniciarGestosCarrusel();
+    iniciarMusica();
+    iniciarMagnet();
+    pintarPetalos();
+    pintarEstrellas();
+  });
+})();

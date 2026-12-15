@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Boda de Alexa y Agustín — 19 de febrero de 2027</title>
+  <meta name="description"
+    content="Te invitamos a nuestro día especial. Viernes 19 de febrero de 2027, 10:45 am — Registro Civil de Quilmes." />
+  <meta name="theme-color" content="#2a120e" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Boda de Alexa y Agustín" />
+  <meta property="og:description"
+    content="Te invitamos a nuestro día especial · 19 · 02 · 2027 · 10:45 am · Registro Civil de Quilmes" />
+  <meta property="og:image" content="https://lisanturismo-maker.github.io/boda-alexa-agustin/assets/portada.jpg" />
+  <meta property="og:url" content="https://lisanturismo-maker.github.io/boda-alexa-agustin/" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='25'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ====== Capa de animación entre pantallas ====== -->
+  <div id="wipe" class="wipe" aria-hidden="true">
+    <div class="wipe__panel wipe__panel--left"></div>
+    <div class="wipe__panel wipe__panel--right"></div>
+    <svg class="wipe__heart" viewBox="0 0 32 29" fill="none">
+      <path d="M16 28S2 19.3 2 10.4A8.4 8.4 0 0 1 16 5.6 8.4 8.4 0 0 1 30 10.4C30 19.3 16 28 16 28Z" fill="#ffd9b8" />
+    </svg>
+  </div>
+
+  <!-- ====== Botón de música ====== -->
+  <button id="btn-musica" class="music-btn" type="button" aria-pressed="false" aria-label="Reproducir música">
+    <span class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3v10.6a3.7 3.7 0 1 0 2 3.3V6.9l6-1.4V4.1L12 3z" />
+      </svg>
+    </span>
+    <span class="label">Música</span>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+
+  <audio id="musica" loop preload="none"></audio>
+
+  <!-- ====== Progreso: “01 / 04” y puntitos ====== -->
+  <div class="hud" aria-hidden="true">
+    <span class="hud__num"><b id="hud-actual">01</b><i>/</i>04</span>
+    <span class="hud__dots">
+      <i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+    </span>
+  </div>
+
+  <!-- =========================================================
+       0 · PRESENTACIÓN
+       ========================================================= -->
+  <section class="slide slide--cover active" id="p1" aria-label="Presentación">
+    <div class="cover__frame">
+      <picture>
+        <source media="(max-width: 640px)" srcset="assets/portada-movil.jpg" />
+        <img class="cover__bg" src="assets/portada.jpg" alt="Una pareja abrazada dentro de un corazón al atardecer" />
+      </picture>
+    </div>
+    <div class="cover__shade" aria-hidden="true"></div>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+
+    <div class="cover__content">
+      <div class="cover__panel">
+        <p class="cover__guest reveal" data-delay="0">Para <b data-invitado>Nuestr@ invitad@</b></p>
+        <p class="eyebrow reveal" data-delay="1">Nos casamos</p>
+        <h1 class="cover__names font-script">
+          <span class="reveal" data-delay="2">Alexa</span>
+          <span class="amp reveal" data-delay="3">&amp;</span>
+          <span class="reveal" data-delay="4">Agustín</span>
+        </h1>
+        <div class="cover__rule reveal" data-delay="5" aria-hidden="true"></div>
+        <p class="cover__invite reveal" data-delay="6">Te invitamos a nuestro día especial</p>
+        <p class="cover__date-pill reveal" data-delay="7"><span data-fecha-corta>19 de febrero de 2027</span></p>
+
+        <div class="cover__cta reveal" data-delay="8">
+          <button class="btn btn-light btn-magnet" type="button" data-next>
+            Ver la invitación
+            <span class="btn__arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+      <p class="cover__foot reveal" data-delay="9">Registro Civil de Quilmes · <span data-hora>10:45 am</span></p>
+    </div>
+    <p class="sound-hint" aria-hidden="true">Tocá la pantalla para escuchar la música</p>
+  </section>
+
+  <!-- =========================================================
+       1 · FOTOS (carrusel automático + música)
+       ========================================================= -->
+  <section class="slide slide--fotos" id="p2" aria-label="Nuestras fotos" aria-hidden="true">
+    <div class="fotos__bg" aria-hidden="true"></div>
+    <div class="slide__inner">
+      <header class="slide__head foto-head">
+        <p class="eyebrow reveal" data-delay="0">Nuestros momentos</p>
+        <h2 class="slide__title font-script reveal" data-delay="1">Un poco de nosotros</h2>
+        <p class="slide__sub reveal" data-delay="2">Los instantes que nos trajeron hasta acá.</p>
+      </header>
+
+      <div class="showcase reveal" data-delay="3">
+        <div class="showcase__stage" id="carrusel" aria-roledescription="carrusel"
+          aria-label="Fotos de Alexa y Agustín">
+          <div class="showcase__track" id="carrusel-track">
+            <figure class="frame"><img src="assets/foto-1.jpg" alt="Alexa y Agustín riendo juntos al atardecer" />
+            </figure>
+            <figure class="frame"><img src="assets/foto-2.jpg" alt="Caminando de la mano al atardecer" /></figure>
+            <figure class="frame"><img src="assets/foto-3.jpg" alt="Bailando juntos bajo luces cálidas" /></figure>
+            <figure class="frame"><img src="assets/foto-4.jpg" alt="Un beso en la frente" /></figure>
+            <figure class="frame"><img src="assets/foto-5.jpg" alt="De la mano con un ramo de flores" /></figure>
+            <figure class="frame"><img src="assets/foto-6.jpg" alt="Sentados en el parque riendo" /></figure>
+            <figure class="frame"><img src="assets/foto-7.jpg" alt="Un baile en una calle de faroles" /></figure>
+            <figure class="frame"><img src="assets/foto-8.jpg" alt="Las manos entrelazadas" /></figure>
+            <figure class="frame"><img src="assets/foto-9.jpg" alt="Mirando el atardecer sobre el lago" /></figure>
+            <figure class="frame"><img src="assets/foto-10.jpg" alt="Un beso en la mejilla" /></figure>
+            <figure class="frame"><img src="assets/foto-11.jpg" alt="Bailando bajo las luces de la fiesta" /></figure>
+            <figure class="frame"><img src="assets/foto-12.jpg" alt="Caminando de la mano hacia el atardecer" />
+            </figure>
+          </div>
+        </div>
+        <div class="showcase__bar"><span class="showcase__progress" id="carrusel-progreso"></span></div>
+        <p class="showcase__caption" id="carrusel-caption">Nuestro primer atardecer juntos</p>
+      </div>
+
+      <div class="foto-foot reveal" data-delay="4">
+        <div class="moments-actions">
+          <button class="btn btn-primary" type="button" data-next>
+            Siguiente <span class="btn__arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="btn btn-outline btn-sm" type="button" data-prev>Volver</button>
+        </div>
+
+        <p class="music-note">
+          <span class="music-note__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          Con música de fondo
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2 · LUGAR, FECHA Y HORA
+       ========================================================= -->
+  <section class="slide slide--evento" id="p3" aria-label="Lugar, fecha y hora" aria-hidden="true">
+    <div class="evento__frame" aria-hidden="true">
+      <img src="assets/banda.jpg" alt="" />
+    </div>
+    <div class="evento__shade" aria-hidden="true"></div>
+
+    <div class="slide__inner">
+      <header class="slide__head">
+        <p class="eyebrow reveal" data-delay="0">Cuándo y dónde</p>
+        <h2 class="slide__title font-script reveal" data-delay="1">La invitación</h2>
+      </header>
+
+      <div class="invite-card reveal" data-delay="2">
+        <div class="event-date">
+          <span class="event-date__day" data-dia>19</span>
+          <span class="event-date__side">
+            <span class="event-date__mes" data-mes>febrero</span>
+            <span class="event-date__anio" data-anio>2027</span>
+          </span>
+        </div>
+
+        <div class="info-row">
+          <div class="info-row__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </div>
+          <div>
+            <h3>Horario</h3>
+            <p><span data-hora>10:45 am</span></p>
+            <small>Te pedimos llegar unos minutos antes.</small>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-row__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </div>
+          <div>
+            <h3>Lugar</h3>
+            <p>Registro Civil de Quilmes</p>
+            <small data-direccion>Av. Hipólito Yrigoyen 497, Quilmes Centro</small>
+          </div>
+        </div>
+
+        <div id="countdown" class="countdown">
+          <p class="countdown__label">Faltan</p>
+          <div class="countdown__grid">
+            <div class="cd-box"><b data-cd="d">0</b><span>días</span></div>
+            <div class="cd-box"><b data-cd="h">00</b><span>horas</span></div>
+            <div class="cd-box"><b data-cd="m">00</b><span>min</span></div>
+            <div class="cd-box"><b data-cd="s">00</b><span>seg</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="moments-actions reveal" data-delay="3">
+        <a class="btn btn-primary" href="#" data-maps>
+          Cómo llegar <span class="btn__arrow" aria-hidden="true">↗</span>
+        </a>
+        <button class="btn btn-primary" type="button" data-next>
+          Siguiente <span class="btn__arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="btn btn-outline btn-sm" type="button" data-prev>Volver</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3 · AGRADECIMIENTO
+       ========================================================= -->
+  <section class="slide slide--gracias" id="p4" aria-label="Agradecimiento" aria-hidden="true">
+    <div class="gracias__stars" aria-hidden="true"></div>
+    <div class="slide__inner thanks__inner">
+      <div class="thanks__heart reveal" data-delay="0" aria-hidden="true">
+        <svg viewBox="0 0 32 29">
+          <path d="M16 28S2 19.3 2 10.4A8.4 8.4 0 0 1 16 5.6 8.4 8.4 0 0 1 30 10.4C30 19.3 16 28 16 28Z" />
+        </svg>
+      </div>
+      <h2 class="thanks__title font-script reveal" data-delay="1">Gracias por acompañarnos</h2>
+      <p class="thanks__text reveal" data-delay="2">
+        Gracias por ser parte de nuestra historia.<br />
+        Su presencia hace que este día sea aún más especial.<br />
+        Los esperamos con todo nuestro cariño.
+      </p>
+      <p class="thanks__sign font-script reveal" data-delay="3">Alexa &amp; Agustín</p>
+
+      <div class="thanks__rule reveal" data-delay="4" aria-hidden="true"></div>
+
+      <div class="thanks__actions reveal" data-delay="5">
+        <button class="btn btn-light btn-sm" type="button" data-compartir>Compartir invitación</button>
+        <button class="btn btn-ghost-light btn-sm" type="button" data-copiar>Copiar link</button>
+        <button class="btn btn-ghost-light btn-sm" type="button" data-prev>Volver</button>
+      </div>
+
+      <p class="thanks__footer reveal" data-delay="6">Registro Civil de Quilmes · <span data-fecha-corta>19 de febrero
+          de 2027</span></p>
+    </div>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="musica.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
