@@ -281,10 +281,10 @@
   };
 
   var FRASES = [
-    "Un día en casa, como tantos",
-    "Un chasco más de los dos",
-    "Una salida juntos",
-    "Otro chasco compartido",
+    "Una tarde de plaza juntos",
+    "Un día en Chascomús",
+    "Una salida a Chascomús",
+    "Otro día en Chascomús",
     "Un paseo en barco",
     "Cariñitos",
     "Un verano juntos"
