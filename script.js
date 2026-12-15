@@ -490,23 +490,36 @@
     });
 
     // Los navegadores exigen un gesto del visitante para iniciar el sonido.
-    // Lo intentamos ya mismo (algunos navegadores lo permiten si el link
-    // viene de una app) y lo reintentamos en el primer toque o tecla.
-    (function intentarAutoPlay() {
+    // 1) Intentamos arrancar solo al cargar la portada (funciona si el link
+    //    viene de una app o si el navegador lo permite).
+    // 2) Si lo bloquea, la música empieza con el primer toque en cualquier parte
+    //    (p. ej. al tocar "Ver la invitación") y sigue sonando en loop.
+    var autoPlayListo = false;
+
+    function marcarIniciada() {
+      autoPlayListo = true;
+      document.body.classList.add("musica-iniciada");
+      GESTOS.forEach(function (e2) { window.removeEventListener(e2, primerGesto); });
+    }
+
+    function intentarArranque() {
       if (modo === "archivo") {
         var p = audio.play();
-        if (p && typeof p.then === "function") p.then(pintar).catch(pintar); else pintar();
+        if (p && typeof p.then === "function") {
+          p.then(function () { pintar(); if (suena()) marcarIniciada(); })
+           .catch(function () { pintar(); });
+        } else {
+          pintar();
+          if (suena()) marcarIniciada();
+        }
       } else if (modo === "generada") {
-        // La melodía generada necesita un gesto real (Web Audio); no la forzamos acá.
+        // La melodía generada necesita un gesto real (Web Audio).
       }
-    })();
+    }
 
     function primerGesto() {
       if (!suena()) jugar();
-      if (suena()) {
-        document.body.classList.add("musica-iniciada");
-        GESTOS.forEach(function (e2) { window.removeEventListener(e2, primerGesto); });
-      }
+      if (suena()) marcarIniciada();
     }
     var GESTOS = ["pointerdown", "touchstart", "keydown"];
     GESTOS.forEach(function (evt) {
@@ -514,15 +527,30 @@
     });
 
     if (modo === "archivo") {
+      // Al cargar los metadatos intentamos el autoplay. En muchos navegadores
+      // (especialmente móviles, cuando el link viene de WhatsApp) el audio
+      // arranca solo; si lo bloquean, el primer toque lo inicia.
+      if (audio.readyState >= 1) intentarArranque();
+      else audio.addEventListener("loadedmetadata", intentarArranque, { once: true });
+      audio.addEventListener("canplay", function () { if (!suena()) intentarArranque(); }, { once: true });
+
       audio.addEventListener("play", pintar);
       audio.addEventListener("pause", pintar);
       audio.addEventListener("error", function () {
         if (generadaLista) usarGenerada(); else boton.hidden = true;
       });
+      // Si el archivo no existe, caemos a la melodía generada
+      fileExists(E.musica).then(function (ok) {
+        if (!ok && generadaLista) usarGenerada();
+      });
     }
 
-    // Lo usan la pantalla de entrada y el primer gesto
-    window.__musica = { jugar: jugar, suena: suena, pintar: pintar };
+    // Si el visitante ya tocó algo antes de que el audio estuviera listo, arrancamos.
+    window.__musica = {
+      jugar: jugar,
+      suena: suena,
+      iniciarSiPuede: function () { if (!suena()) intentarArranque(); }
+    };
 
     pintar();
   }
@@ -559,35 +587,6 @@
     }
   }
 
-  /* ---------- Pantalla de entrada: un toque y arranca la música ---------- */
-
-  function iniciarEntrada() {
-    var capa = document.getElementById("entrada");
-    var btn = document.getElementById("btn-entrar");
-    if (!capa) return;
-
-    function entrar() {
-      var m = window.__musica;
-      if (m) { m.jugar(); }
-      document.body.classList.add("musica-iniciada");
-      capa.classList.add("salir");
-      setTimeout(function () { if (capa.parentNode) capa.parentNode.removeChild(capa); }, 800);
-      var siguiente = document.querySelector(".slide--cover [data-next]");
-      if (siguiente) siguiente.focus({ preventScroll: true });
-    }
-
-    if (btn) btn.addEventListener("click", function (ev) { ev.stopPropagation(); entrar(); });
-
-    // Si el navegador ya permitió el autoplay, la capa no es necesaria.
-    setTimeout(function () {
-      var m = window.__musica;
-      if (m && m.suena()) {
-        capa.classList.add("salir");
-        setTimeout(function () { if (capa.parentNode) capa.parentNode.removeChild(capa); }, 800);
-      }
-    }, 900);
-  }
-
   /* ---------- Arranque ---------- */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -596,7 +595,6 @@
     iniciarPresentacion();
     iniciarGestosCarrusel();
     iniciarMusica();
-    iniciarEntrada();
     iniciarMagnet();
     pintarPetalos();
     pintarEstrellas();
