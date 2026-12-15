@@ -196,6 +196,7 @@
     var puntos = document.querySelectorAll(".hud__dots .dot");
     Array.prototype.forEach.call(puntos, function (d, idx) { d.classList.toggle("on", idx <= i); });
     document.body.classList.toggle("slide-dark", i === 0 || i === diapositivas.length - 1);
+    document.body.classList.toggle("slide-1-activa", i === 0);
 
     var s = diapositivas[i];
     pintarReveals(s);
