@@ -1258,32 +1258,17 @@ body:not(.con-invitado) .cover__guest {
 .thanks__heart {
   display: inline-block;
   position: relative;
-  width: clamp(180px, 32vw, 240px);
-  aspect-ratio: 200 / 184;
-  margin: 0 auto .6rem;
-  filter: drop-shadow(0 10px 30px rgba(255, 150, 120, .45));
+  width: clamp(200px, 38vw, 290px);
+  margin: 0 auto .8rem;
   animation: beat 2.8s ease-in-out infinite;
 }
 
-/* Foto recortada en forma de corazon (mascara CSS, funciona en todos los navegadores) */
+/* Corazón con la foto, con bordes difuminados que se funden con el fondo */
 .thanks__photo {
-  position: absolute;
-  inset: 0;
-  background: #3a1a14 url("assets/gracias.jpg") center / cover no-repeat;
-  -webkit-mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 184'%3E%3Cpath d='M100 178C100 178 4 121 4 62A49 49 0 0 1 100 31 49 49 0 0 1 196 62C196 121 100 178 100 178Z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 184'%3E%3Cpath d='M100 178C100 178 4 121 4 62A49 49 0 0 1 100 31 49 49 0 0 1 196 62C196 121 100 178 100 178Z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.thanks__heart-ring {
-  position: absolute;
-  inset: -7px;
-  border-radius: 0;
-  pointer-events: none;
-  background: linear-gradient(140deg, #ffd9b8, #e6a77e 40%, #ffd9b8 70%, #c9835a);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 184'%3E%3Cpath d='M100 178C100 178 4 121 4 62A49 49 0 0 1 100 31 49 49 0 0 1 196 62C196 121 100 178 100 178Z' fill='none' stroke='black' stroke-width='8'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 184'%3E%3Cpath d='M100 178C100 178 4 121 4 62A49 49 0 0 1 100 31 49 49 0 0 1 196 62C196 121 100 178 100 178Z' fill='none' stroke='black' stroke-width='8'/%3E%3C/svg%3E") center / contain no-repeat;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 22px rgba(255, 150, 120, .35));
 }
 
 @keyframes beat {
@@ -1655,8 +1640,8 @@ body:not(.con-invitado) .cover__guest {
   }
 
   .thanks__heart {
-    width: clamp(130px, 34vw, 170px);
-    margin-bottom: .5rem;
+    width: clamp(150px, 40vw, 200px);
+    margin-bottom: .6rem;
   }
 
   .thanks__title {
@@ -1744,7 +1729,6 @@ body:not(.con-invitado) .cover__guest {
 
   .cover__bg,
   .petal,
-  .thanks__heart svg,
   .star,
   .fotos__bg,
   .btn-primary::after,
