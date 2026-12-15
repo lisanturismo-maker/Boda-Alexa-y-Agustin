@@ -1012,7 +1012,7 @@ body:not(.con-invitado) .cover__guest {
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(180deg, rgba(251, 243, 236, .82) 0%, rgba(251, 243, 236, .55) 35%, rgba(251, 243, 236, .55) 65%, rgba(246, 237, 230, .88) 100%);
+    linear-gradient(180deg, rgba(251, 243, 236, .62) 0%, rgba(251, 243, 236, .24) 32%, rgba(251, 243, 236, .24) 66%, rgba(246, 237, 230, .62) 100%);
 }
 
 .slide--evento .slide__inner {
@@ -1023,16 +1023,23 @@ body:not(.con-invitado) .cover__guest {
   margin-bottom: .9rem;
 }
 
+/* El encabezado va directo sobre la foto: sombra clara para que se lea siempre */
+.slide--evento .slide__head .eyebrow {
+  color: #8a5a22;
+  text-shadow: 0 1px 10px rgba(251, 243, 236, .95), 0 0 2px rgba(251, 243, 236, .95);
+}
+
 .slide--evento .slide__title {
   font-size: clamp(2.2rem, 7vw, 3.2rem);
+  text-shadow: 0 1px 14px rgba(251, 243, 236, .95), 0 0 3px rgba(251, 243, 236, .9);
 }
 
 .invite-card {
   position: relative;
-  background: rgba(255, 250, 246, .96);
+  background: rgba(255, 250, 246, .74);
   border: 1px solid rgba(185, 138, 74, .28);
   border-radius: 28px;
-  box-shadow: 0 30px 70px -28px rgba(74, 46, 42, .45);
+  box-shadow: 0 30px 70px -28px rgba(74, 46, 42, .4);
   padding: 2rem 1.6rem 1.6rem;
   margin-bottom: 1rem;
   backdrop-filter: blur(6px);
