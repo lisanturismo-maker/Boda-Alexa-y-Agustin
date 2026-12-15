@@ -171,8 +171,8 @@
 
     // Carrusel: solo corre en la pantalla de fotos
     if (s.id === "p2") iniciarCarrusel(); else pausarCarrusel();
-    // Parallax del fondo del evento
-    if (s.id === "p3") animarEvento();
+    // Fondo rotante de fotos en la pagina del evento
+    if (s.id === "p3") animarEvento(); else detenerRotacion();
 
     try { if (HASH[i]) history.replaceState(null, "", HASH[i]); } catch (e) { /* file:// */ }
   }
@@ -367,20 +367,42 @@
     });
   }
 
-  /* ---------- Parallax suave del fondo del evento ---------- */
+  /* ---------- Fondo rotante de la pagina del evento ---------- */
 
+  var eventoImgs = [];
+  var eventoIdx = 0;
+  var eventoReloj = null;
+  var EVENTO_MS = 5000;   // cada cuanto cambia de foto
+
+  function iniciarRotacionEvento() {
+    eventoImgs = Array.prototype.slice.call(document.querySelectorAll(".evento__img"));
+    if (eventoImgs.length < 2) return;
+  }
+
+  function mostrarEvento(i) {
+    if (!eventoImgs.length) return;
+    eventoIdx = (i + eventoImgs.length) % eventoImgs.length;
+    eventoImgs.forEach(function (img, k) {
+      img.classList.toggle("on", k === eventoIdx);
+    });
+  }
+
+  function iniciarRotacion() {
+    if (reduceMotion) return;
+    detenerRotacion();
+    eventoReloj = setInterval(function () { mostrarEvento(eventoIdx + 1); }, EVENTO_MS);
+  }
+
+  function detenerRotacion() {
+    if (eventoReloj) { clearInterval(eventoReloj); eventoReloj = null; }
+  }
+
+  // Reinicia la animacion de zoom de la imagen activa
   function animarEvento() {
-    var img = document.querySelector(".evento__frame img");
-    if (!img || reduceMotion) return;
-    var t0 = performance.now();
-    function paso(t) {
-      if (actual !== 2) return;
-      var p = ((t - t0) / 1000) % 18;
-      var s = 1.08 + 0.04 * Math.sin(p / 18 * Math.PI * 2);
-      img.style.transform = "scale(" + s.toFixed(4) + ") translateY(" + (-1.2 * Math.sin(p / 18 * Math.PI * 2)).toFixed(2) + "%)";
-      requestAnimationFrame(paso);
-    }
-    requestAnimationFrame(paso);
+    if (!eventoImgs.length) { iniciarRotacionEvento(); }
+    if (!eventoImgs.length) return;
+    mostrarEvento(0);
+    iniciarRotacion();
   }
 
   /* ---------- Bruma / luz que sigue al cursor (portada) ---------- */
@@ -613,6 +635,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     pintarEvento();
     pintarInvitado();
+    iniciarRotacionEvento();
     iniciarPresentacion();
     iniciarGestosCarrusel();
     iniciarMusica();
