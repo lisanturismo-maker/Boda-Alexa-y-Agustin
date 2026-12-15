@@ -104,42 +104,9 @@
         el.textContent = nombre;
       });
     }
-
-    var compartir = document.querySelector("[data-compartir]");
-    if (compartir && !nombre) compartir.hidden = true;
-    if (compartir) compartir.addEventListener("click", function () { compartirTexto(nombre); });
-
-    var copiar = document.querySelector("[data-copiar]");
-    if (copiar && !nombre) copiar.hidden = true;
-    if (copiar) copiar.addEventListener("click", function () { copiarLink(nombre); });
   }
 
-  function enlaceInvitado(nombre) {
-    var url = window.location.origin + window.location.pathname;
-    if (nombre) url += "?para=" + encodeURIComponent(nombre);
-    return url;
-  }
-
-  function compartirTexto(nombre) {
-    var url = enlaceInvitado(nombre);
-    var texto = "💌 " + E.nombre + "\nTe invitamos a nuestro día especial.\n" + url;
-    if (navigator.share) {
-      navigator.share({ title: E.nombre, text: texto, url: url }).catch(function () { });
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(texto).then(function () { avisar("¡Copiado! Pegalo en WhatsApp."); });
-    } else {
-      window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
-    }
-  }
-
-  function copiarLink(nombre) {
-    var url = enlaceInvitado(nombre);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () { avisar("¡Link copiado!"); });
-    } else {
-      avisar(url);
-    }
-  }
+  /* ---------- Aviso flotante (toast) ---------- */
 
   function avisar(txt) {
     var t = document.getElementById("toast");
