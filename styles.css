@@ -1012,7 +1012,7 @@ body:not(.con-invitado) .cover__guest {
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(180deg, rgba(251, 243, 236, .62) 0%, rgba(251, 243, 236, .24) 32%, rgba(251, 243, 236, .24) 66%, rgba(246, 237, 230, .62) 100%);
+    linear-gradient(180deg, rgba(251, 243, 236, .55) 0%, rgba(251, 243, 236, .10) 30%, rgba(251, 243, 236, .10) 68%, rgba(246, 237, 230, .55) 100%);
 }
 
 .slide--evento .slide__inner {
@@ -1025,8 +1025,9 @@ body:not(.con-invitado) .cover__guest {
 
 /* El encabezado va directo sobre la foto: sombra clara para que se lea siempre */
 .slide--evento .slide__head .eyebrow {
-  color: #8a5a22;
-  text-shadow: 0 1px 10px rgba(251, 243, 236, .95), 0 0 2px rgba(251, 243, 236, .95);
+  color: #6f4517;
+  font-weight: 600;
+  text-shadow: 0 1px 10px rgba(251, 243, 236, 1), 0 0 3px rgba(251, 243, 236, 1);
 }
 
 .slide--evento .slide__title {
@@ -1036,15 +1037,15 @@ body:not(.con-invitado) .cover__guest {
 
 .invite-card {
   position: relative;
-  background: rgba(255, 250, 246, .52);
-  border: 1px solid rgba(185, 138, 74, .32);
+  background: rgba(255, 250, 246, .14);
+  border: 1px solid rgba(185, 138, 74, .38);
   border-radius: 28px;
-  box-shadow: 0 30px 70px -28px rgba(74, 46, 42, .38);
+  box-shadow: 0 30px 70px -28px rgba(74, 46, 42, .32);
   padding: 2rem 1.6rem 1.6rem;
   margin-bottom: 1rem;
-  backdrop-filter: blur(3px) saturate(1.08);
-  -webkit-backdrop-filter: blur(3px) saturate(1.08);
-  text-shadow: 0 1px 10px rgba(255, 250, 246, .95), 0 0 2px rgba(255, 250, 246, .85);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  text-shadow: 0 1px 10px rgba(255, 250, 246, 1), 0 0 3px rgba(255, 250, 246, 1);
 }
 
 .invite-card::before {
@@ -1083,7 +1084,8 @@ body:not(.con-invitado) .cover__guest {
   font-size: .78rem;
   letter-spacing: .3em;
   text-transform: uppercase;
-  color: var(--dorado);
+  color: #7a4e1c;
+  text-shadow: 0 1px 8px rgba(255, 250, 246, 1), 0 0 3px rgba(255, 250, 246, .95);
 }
 
 .event-date__mes {
@@ -1130,21 +1132,24 @@ body:not(.con-invitado) .cover__guest {
   font-size: .66rem;
   letter-spacing: .28em;
   text-transform: uppercase;
-  color: var(--dorado);
-  font-weight: 500;
+  color: #7a4e1c;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgba(255, 250, 246, 1), 0 0 3px rgba(255, 250, 246, .95);
 }
 
 .info-row p {
   margin: 0;
   font-size: 1.2rem;
   line-height: 1.35;
+  text-shadow: 0 1px 10px rgba(255, 250, 246, 1), 0 0 3px rgba(255, 250, 246, .95);
 }
 
 .info-row small {
   display: block;
   margin-top: .15rem;
-  color: var(--tinta-suave);
+  color: #5e413b;
   font-size: .95rem;
+  text-shadow: 0 1px 8px rgba(255, 250, 246, 1), 0 0 3px rgba(255, 250, 246, .95);
 }
 
 .countdown {
@@ -1156,7 +1161,9 @@ body:not(.con-invitado) .cover__guest {
   font-size: .64rem;
   letter-spacing: .36em;
   text-transform: uppercase;
-  color: var(--dorado);
+  color: #7a4e1c;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgba(255, 250, 246, 1), 0 0 3px rgba(255, 250, 246, .95);
 }
 
 .countdown__grid {
