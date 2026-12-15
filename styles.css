@@ -1421,6 +1421,12 @@ body:not(.con-invitado) .cover__guest {
     text-overflow: ellipsis;
   }
 
+  /* En celular, el aviso de la música ocupa la línea superior:
+     "Nos casamos" queda debajo para no superponerse. */
+  .cover__top {
+    padding-top: 2.1rem;
+  }
+
   .foto-head {
     margin-bottom: 1rem;
   }
