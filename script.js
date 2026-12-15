@@ -281,18 +281,13 @@
   };
 
   var FRASES = [
-    "Nuestro primer atardecer juntos",
-    "De la mano, siempre",
-    "Bailando como si nadie mirara",
-    "Un beso que lo dice todo",
-    "Las flores que siempre te traigo",
-    "Risas de domingo",
-    "Una noche de faroles",
-    "Tu mano en la mía",
-    "El silencio compartido",
-    "Un beso en la mejilla",
-    "La fiesta empieza con vos",
-    "El camino sigue…"
+    "Un día en casa, como tantos",
+    "Un chasco más de los dos",
+    "Una salida juntos",
+    "Otro chasco compartido",
+    "Un paseo en barco",
+    "Cariñitos",
+    "Un verano juntos"
   ];
 
   function pintarCarrusel() {
