@@ -5,7 +5,7 @@ Sitio de **una página con 4 pantallas** que el invitado va pasando con un botó
 | Paso | Qué muestra |
 |---|---|
 | **01 · Presentación** | Pareja abrazada dentro de un corazón al atardecer, los nombres y **“Te invitamos a nuestro día especial”**. Si el link trae el nombre del invitado, aparece *“Para …”*. Pétalos cayendo, luz que sigue al cursor y textos que aparecen uno por uno. |
-| **02 · Fotos** | **Carrusel automático** con 12 fotos (se pasan solas cada 5 segundos; también con clic, deslizando el dedo o con las teclas `,` y `.`) y la **música de fondo** sonando. |
+| **02 · Fotos** | **Carrusel automático** con 29 fotos (se pasan solas cada 5 segundos; también con clic, deslizando el dedo o con las teclas `,` y `.`) y la **música de fondo** sonando. |
 | **03 · Lugar, fecha y hora** | 19 · febrero · 2027 · 10:45 am · Registro Civil de Quilmes — Av. Hipólito Yrigoyen 497. Botón **Cómo llegar** a Google Maps y cuenta regresiva. |
 | **04 · Agradecimiento** | “Gracias por acompañarnos”, firma de los novios, estrellas y corazón latiendo. Botones para **compartir** y **copiar link**. |
 
@@ -105,7 +105,7 @@ Reemplazá los archivos de `assets/` manteniendo el nombre y una orientación ve
 
 - `portada.jpg` → portada escritorio (también puede ser cuadrada).
 - `portada-movil.jpg` → portada vertical para celulares.
-- `foto-1.jpg` … `foto-12.jpg` → las 12 fotos del carrusel.
+- `foto-1.jpg` … `foto-12.jpg` y `recuerdo-01.jpg` … `recuerdo-17.jpg` → las 29 fotos del carrusel.
 
 Las que están ahora son ilustraciones generadas; cuando tengas las fotos reales de
 Alexa y Agustín, reemplazalas y listo.
@@ -120,7 +120,7 @@ styles.css     Diseño responsive + animaciones (wipe, reveals, carrusel 3D, pé
 script.js      Navegación, cuenta regresiva, carrusel, música, invitado y compartir
 musica.js      Instrumental generado (Web Audio API)
 config.js      Fecha, hora, lugar, dirección, mapa y música
-assets/        Portada, portada móvil, fondo y 12 fotos
+assets/        Portada, portada móvil, fondos y 29 fotos
 README.md      Esta guía
 ```
 

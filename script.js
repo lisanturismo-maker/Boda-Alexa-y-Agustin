@@ -60,10 +60,15 @@
     var valida = !isNaN(fecha.getTime());
 
     if (valida) {
-      var d = fecha.getDate();
-      var mes = MESES[fecha.getMonth()];
+      var partes = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(E.fechaISO);
+      var anio = partes ? parseInt(partes[1], 10) : fecha.getFullYear();
+      var mesNumero = partes ? parseInt(partes[2], 10) - 1 : fecha.getMonth();
+      var d = partes ? parseInt(partes[3], 10) : fecha.getDate();
+      var h = partes ? parseInt(partes[4], 10) : fecha.getHours();
+      var m = partes ? parseInt(partes[5], 10) : fecha.getMinutes();
+      var mes = MESES[mesNumero];
       document.querySelectorAll("[data-fecha-corta]").forEach(function (el) {
-        el.textContent = d + " de " + mes + " de " + fecha.getFullYear();
+        el.textContent = d + " de " + mes + " de " + anio;
       });
       document.querySelectorAll("[data-dia]").forEach(function (el) {
         el.textContent = d < 10 ? "0" + d : "" + d;
@@ -72,10 +77,10 @@
         el.textContent = mes;
       });
       document.querySelectorAll("[data-anio]").forEach(function (el) {
-        el.textContent = fecha.getFullYear();
+        el.textContent = anio;
       });
       document.querySelectorAll("[data-hora]").forEach(function (el) {
-        el.textContent = formatearHora(fecha.getHours(), fecha.getMinutes());
+        el.textContent = formatearHora(h, m);
       });
     }
 
@@ -120,6 +125,57 @@
     t.classList.add("show");
     clearTimeout(t._t);
     t._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  function iniciarCompartir() {
+    var compartir = document.querySelector("[data-share]");
+    var copiar = document.querySelector("[data-copy-link]");
+
+    if (compartir) {
+      compartir.addEventListener("click", function () {
+        var datos = {
+          title: E.nombre || "Boda",
+          text: "Te invitamos a compartir este día especial",
+          url: window.location.href
+        };
+        if (navigator.share) {
+          navigator.share(datos).catch(function () {});
+        } else {
+          copiarLink(datos.url);
+        }
+      });
+    }
+
+    if (copiar) {
+      copiar.addEventListener("click", function () { copiarLink(window.location.href); });
+    }
+  }
+
+  function copiarLink(url) {
+    function confirmar() { avisar("Link copiado"); }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(confirmar).catch(function () { copiarConTexto(url); });
+    } else {
+      copiarConTexto(url);
+    }
+  }
+
+  function copiarConTexto(url) {
+    var campo = document.createElement("textarea");
+    campo.value = url;
+    campo.setAttribute("readonly", "");
+    campo.style.position = "fixed";
+    campo.style.opacity = "0";
+    document.body.appendChild(campo);
+    campo.select();
+    try {
+      document.execCommand("copy");
+      avisar("Link copiado");
+    } catch (e) {
+      avisar("No se pudo copiar el link");
+    }
+    campo.remove();
   }
 
   /* ---------- Presentación con transiciones ---------- */
@@ -255,7 +311,29 @@
     "Otro día en Chascomús",
     "Un paseo en barco",
     "Cariñitos",
-    "Un verano juntos"
+    "Un verano juntos",
+    "Otro momento especial",
+    "Juntos en familia",
+    "Una nueva aventura",
+    "Nuestro recuerdo favorito",
+    "Juntos hasta el final",
+    "Un cumpleaños en familia",
+    "Una celebración familiar",
+    "Un recuerdo con la familia",
+    "Un beso durante un paseo",
+    "Un día de verano juntos",
+    "Una selfie en familia",
+    "Una noche especial en pareja",
+    "Una foto familiar con la camiseta argentina",
+    "Un momento familiar importante",
+    "Una salida juntos",
+    "Una celebración familiar en casa",
+    "Un festejo en familia",
+    "Una noche de celebración en pareja",
+    "Un momento juntos en una salida",
+    "Un recuerdo familiar especial",
+    "Una noche divertida juntos",
+    "Una salida para compartir"
   ];
 
   function pintarCarrusel() {
@@ -640,6 +718,7 @@
     iniciarGestosCarrusel();
     iniciarMusica();
     iniciarMagnet();
+    iniciarCompartir();
     pintarPetalos();
     pintarEstrellas();
   });
