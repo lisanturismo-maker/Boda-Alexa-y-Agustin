@@ -312,11 +312,6 @@
     "Un paseo en barco",
     "Cariñitos",
     "Un verano juntos",
-    "Otro momento especial",
-    "Juntos en familia",
-    "Una nueva aventura",
-    "Nuestro recuerdo favorito",
-    "Juntos hasta el final",
     "Un cumpleaños en familia",
     "Una celebración familiar",
     "Un recuerdo con la familia",
@@ -332,8 +327,7 @@
     "Una noche de celebración en pareja",
     "Un momento juntos en una salida",
     "Un recuerdo familiar especial",
-    "Una noche divertida juntos",
-    "Una salida para compartir"
+    "Una noche divertida juntos"
   ];
 
   function pintarCarrusel() {
